@@ -117,9 +117,11 @@ Commits:
 
 Done when: `npm run typecheck` and `npm test` pass, `check` accepts `examples/hello.anb`, and a file with several mistakes gets all of them reported.
 
-### [ ] 5. Layout and SVG rendering
+### [x] 5. Layout and SVG rendering
 
 The CLI renders a file to an SVG frame.
+
+Built differently: `check` now returns the root typed as a scene, so layout starts from its size without checking again. Loading the font lives in `src/font.ts`, which also holds the default family and size, and `renderSvg` takes the font bytes, so it stays pure. `<text>` uses `dominant-baseline="text-before-edge"` to put the top of the em box at the top of the label's box. An inset larger than half the scene shrinks the child box to zero rather than below. `-o` works for every command, and without it the output goes to stdout. Checked in headless Chrome on a machine without Inter installed.
 
 Commits:
 
