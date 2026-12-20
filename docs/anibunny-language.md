@@ -128,7 +128,7 @@ Expressions appear in three places: attribute values, constraint values, and the
 | list | `[1, 2]`, `"Hi!"` | |
 | symbol | `left` | One of a fixed set of names declared by the attribute or constraint. |
 | size | `1920x1080`, `1080p` | Width and height. Presets are listed below. |
-| color | `#101418`, `red` | **Proposed:** the CSS color names are accepted as color names. |
+| color | `#101418`, `red` | **Proposed:** the CSS color names are accepted as color names, in any case, such as `darkSlateGray`. |
 | offset | `(0, 40)` | A displacement. |
 | point | `title.bottomLeft` | A position. It has no literal form. |
 
@@ -539,6 +539,7 @@ All of these are detected before anything is drawn.
 - The kind is unknown.
 - A declared attribute without a default is missing.
 - An attribute is not declared by the kind.
+- An attribute is given twice.
 - A value has the wrong type.
 - A leaf has children.
 - The root is not a `scene`, or a `scene` appears below the root.

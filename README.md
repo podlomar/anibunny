@@ -18,8 +18,32 @@ npm install
 
 ## Usage
 
-Only the lexer and the parser exist so far. `tokens` prints the tokens of a
-file, one per line, after its line and column:
+A file can be checked but not yet rendered. `check` checks a file against
+the language and prints nothing when it is valid:
+
+```sh
+npm run -s anibunny -- check examples/hello.anb
+```
+
+On a malformed file it prints every error with its location and exits with
+code 1:
+
+```text
+mistakes.anb:1:13: unknown size preset '100p', expected one of 480p, 720p, 1080p, 1440p, 2160p
+  scene(size: 100p, background: blurple, inset: 80) {
+              ^^^^
+
+mistakes.anb:1:31: unknown color 'blurple'
+  scene(size: 100p, background: blurple, inset: 80) {
+                                ^^^^^^^
+...
+```
+
+Only `scene` and `label` exist so far, as in
+[examples/hello.anb](examples/hello.anb).
+
+Two commands show the earlier stages. `tokens` prints the tokens of a file,
+one per line, after its line and column:
 
 ```sh
 npm run -s anibunny -- tokens examples/hello.anb
@@ -50,8 +74,8 @@ npm run -s anibunny -- parse examples/hello.anb
 ...
 ```
 
-On a malformed file both commands print the errors with their locations and
-exit with code 1. `parse` stops at the first syntax error.
+`parse` stops at the first syntax error, while `tokens` and `check` report
+every error they find.
 
 ## Development
 
