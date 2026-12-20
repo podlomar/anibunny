@@ -13,6 +13,7 @@
     "test": "tsx --test \"src/**/*.test.ts\""
   },
   "dependencies": {
+    "@fontsource/inter": "^5.3.2",
     "neverthrow": "^8.2.0"
   },
   "devDependencies": {
