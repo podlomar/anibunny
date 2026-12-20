@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { ResultAsync, type Result } from 'neverthrow';
 import type { NodeAst } from './ast.ts';
+import { check } from './check.ts';
 import { formatDiagnostic, locate, type Diagnostic } from './diagnostic.ts';
 import { tokenize, type Token } from './lexer.ts';
 import { parse } from './parser.ts';
@@ -48,6 +49,7 @@ const formatTree = (root: NodeAst): string =>
 const COMMANDS: ReadonlyMap<string, Command> = new Map<string, Command>([
   ['tokens', (text) => tokenize(text).map((tokens) => formatTokens(text, tokens))],
   ['parse', (text) => parse(text).map(formatTree)],
+  ['check', (text) => parse(text).andThen(check).map(() => '')],
 ]);
 
 const USAGE = `usage: anibunny <${Array.from(COMMANDS.keys()).join('|')}> <file>`;
@@ -66,7 +68,9 @@ const main = async (args: readonly string[]): Promise<number> => {
   }
   return runCommand(command, path).match(
     (output) => {
-      console.log(output);
+      if (output !== '') {
+        console.log(output);
+      }
       return 0;
     },
     (message) => {
