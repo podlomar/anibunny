@@ -1,9 +1,11 @@
 import { readFile } from 'node:fs/promises';
-import { ResultAsync } from 'neverthrow';
+import { ResultAsync, type Result } from 'neverthrow';
+import type { NodeAst } from './ast.ts';
 import { formatDiagnostic, locate, type Diagnostic } from './diagnostic.ts';
 import { tokenize, type Token } from './lexer.ts';
+import { parse } from './parser.ts';
 
-const USAGE = 'usage: anibunny tokens <file>';
+type Command = (text: string) => Result<string, readonly Diagnostic[]>;
 
 const readSource = (path: string): ResultAsync<string, string> =>
   ResultAsync.fromPromise(readFile(path, 'utf8'), (error) =>
@@ -40,20 +42,29 @@ const formatTokens = (text: string, tokens: readonly Token[]): string =>
     })
     .join('\n');
 
-const showTokens = (path: string): ResultAsync<string, string> =>
+const formatTree = (root: NodeAst): string =>
+  JSON.stringify(root, (key: string, value: unknown) => (key === 'span' ? undefined : value), 2);
+
+const COMMANDS: ReadonlyMap<string, Command> = new Map<string, Command>([
+  ['tokens', (text) => tokenize(text).map((tokens) => formatTokens(text, tokens))],
+  ['parse', (text) => parse(text).map(formatTree)],
+]);
+
+const USAGE = `usage: anibunny <${Array.from(COMMANDS.keys()).join('|')}> <file>`;
+
+const runCommand = (command: Command, path: string): ResultAsync<string, string> =>
   readSource(path).andThen((text) =>
-    tokenize(text)
-      .map((tokens) => formatTokens(text, tokens))
-      .mapErr((diagnostics) => formatDiagnostics(path, text, diagnostics)),
+    command(text).mapErr((diagnostics) => formatDiagnostics(path, text, diagnostics)),
   );
 
 const main = async (args: readonly string[]): Promise<number> => {
-  const [command, path, ...rest] = args;
-  if (command !== 'tokens' || path === undefined || rest.length > 0) {
+  const [name = '', path, ...rest] = args;
+  const command = COMMANDS.get(name);
+  if (command === undefined || path === undefined || rest.length > 0) {
     console.error(USAGE);
     return 2;
   }
-  return showTokens(path).match(
+  return runCommand(command, path).match(
     (output) => {
       console.log(output);
       return 0;
