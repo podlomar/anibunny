@@ -100,9 +100,11 @@ Commits:
 
 Done when: `npm run typecheck` and `npm test` pass, `npm run anibunny -- parse examples/hello.anb` prints the tree, and a missing `)` reports the right line and column.
 
-### [ ] 4. Kinds and checking
+### [x] 4. Kinds and checking
 
 The CLI checks a file against the `scene` and `label` kinds and reports every error at once.
+
+Built differently: attribute types are reader functions (`readSize`, `readColor`, ...). The CSS color names live in `src/cssColors.ts` and match in any case, so `darkSlateGray` works. `inset` takes any number, since without unary minus a number cannot be negative. An attribute given twice is an error, which §11 now lists. `check` returns a `CheckedNode` tree whose attribute types follow from `KINDS`, ready for layout.
 
 Commits:
 
