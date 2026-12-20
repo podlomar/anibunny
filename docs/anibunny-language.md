@@ -42,7 +42,7 @@ Spaces, tabs and line breaks separate tokens and are otherwise ignored.
 | number | Digits, optionally followed by `.` and more digits. | `10`, `0.5` |
 | character | One character in single quotes. | `'H'` |
 | string | Characters in double quotes. | `"Hi!"` |
-| size | Two numbers joined by `x` with no whitespace. | `1920x1080` |
+| size | Two numbers joined by `x`, or a preset: a number followed by `p`. No whitespace inside. | `1920x1080`, `1080p` |
 | color | `#` followed by six hexadecimal digits. | `#101418` |
 
 Punctuation: `{ } ( ) [ ] , : = . + - * /`
@@ -127,10 +127,20 @@ Expressions appear in three places: attribute values, constraint values, and the
 | character | `'H'` | |
 | list | `[1, 2]`, `"Hi!"` | |
 | symbol | `left` | One of a fixed set of names declared by the attribute or constraint. |
-| size | `1920x1080` | Width and height. |
+| size | `1920x1080`, `1080p` | Width and height. Presets are listed below. |
 | color | `#101418`, `red` | **Proposed:** the CSS color names are accepted as color names. |
 | offset | `(0, 40)` | A displacement. |
 | point | `title.bottomLeft` | A position. It has no literal form. |
+
+The size presets are the common 16:9 video sizes:
+
+| Preset | Size |
+|---|---|
+| `480p` | `854x480` |
+| `720p` | `1280x720` |
+| `1080p` | `1920x1080` |
+| `1440p` | `2560x1440` |
+| `2160p` | `3840x2160` |
 
 ### 5.2 Names
 
@@ -510,6 +520,10 @@ Drawing follows the tree, depth first. Later siblings are drawn over earlier one
 ## 11. Errors
 
 All of these are detected before anything is drawn.
+
+**Tokens**
+
+- A size preset is not one of those in [5.1](#51-value-types).
 
 **Data**
 
