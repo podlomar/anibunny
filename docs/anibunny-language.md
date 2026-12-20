@@ -58,7 +58,7 @@ Rules:
 
 ## 3. File structure
 
-A file holds one data block followed by one root node. The root node must be of kind `scene`.
+A file holds an optional data block followed by one root node. The root node must be of kind `scene`.
 
 ```text
 data {
@@ -644,7 +644,7 @@ Proposed items in this draft that need a decision:
 ## 15. Grammar
 
 ```ebnf
-file        = dataBlock , node ;
+file        = [ dataBlock ] , node ;
 
 dataBlock   = "data" , "{" , [ binding , { "," , binding } , [ "," ] ] , "}" ;
 binding     = identifier , ":" , value ;
