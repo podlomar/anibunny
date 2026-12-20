@@ -2,7 +2,7 @@ import { err, ok, type Result } from 'neverthrow';
 import type { AttributeReader } from './attributeTypes.ts';
 import type { NodeAst } from './ast.ts';
 import type { Diagnostic, Span } from './diagnostic.ts';
-import { isKindName, KINDS, type CheckedNode, type KindName } from './kinds.ts';
+import { isKindName, KINDS, type CheckedNode, type KindName, type SceneNode } from './kinds.ts';
 
 interface OwnPart {
   readonly kind: KindName;
@@ -20,9 +20,12 @@ class Checker {
     this.diagnostics = [];
   }
 
-  public checkRoot(root: NodeAst): Result<CheckedNode, readonly Diagnostic[]> {
+  public checkRoot(root: NodeAst): Result<SceneNode, readonly Diagnostic[]> {
     const checked = this.checkNode(root, true);
-    return checked !== undefined && this.diagnostics.length === 0 ? ok(checked) : err(this.diagnostics);
+    if (checked?.kind !== 'scene' || this.diagnostics.length > 0) {
+      return err(this.diagnostics);
+    }
+    return ok(checked);
   }
 
   private checkNode(node: NodeAst, isRoot: boolean): CheckedNode | undefined {
@@ -96,5 +99,5 @@ class Checker {
   }
 }
 
-export const check = (root: NodeAst): Result<CheckedNode, readonly Diagnostic[]> =>
+export const check = (root: NodeAst): Result<SceneNode, readonly Diagnostic[]> =>
   new Checker().checkRoot(root);

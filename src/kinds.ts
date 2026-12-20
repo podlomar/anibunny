@@ -35,4 +35,6 @@ export type CheckedNode = {
   };
 }[KindName];
 
+export type SceneNode = Extract<CheckedNode, { readonly kind: 'scene' }>;
+
 export const isKindName = (name: string): name is KindName => Object.hasOwn(KINDS, name);
