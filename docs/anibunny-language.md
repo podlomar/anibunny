@@ -38,7 +38,7 @@ Spaces, tabs and line breaks separate tokens and are otherwise ignored.
 
 | Token | Form | Examples |
 |---|---|---|
-| identifier | One or more parts joined by single hyphens. A part starts with a letter or `_` and continues with letters, digits or `_`. | `chapters`, `top-left`, `row_2` |
+| identifier | A letter or `_`, followed by letters, digits or `_`. | `chapters`, `topLeft`, `row_2` |
 | number | Digits, optionally followed by `.` and more digits. | `10`, `0.5` |
 | character | One character in single quotes. | `'H'` |
 | string | Characters in double quotes. | `"Hi!"` |
@@ -49,7 +49,7 @@ Punctuation: `{ } ( ) [ ] , : = . + - * /`
 
 Rules:
 
-- **Hyphens belong to identifiers.** `a-b` is one identifier. Subtraction between two names needs whitespace: `a - b`. `i-1` is three tokens, because a part cannot start with a digit.
+- **Built-in names are camelCase,** as in `topLeft`. `a-b` is always a subtraction.
 - **Reserved words:** `data`, `each`, `in`, `at`.
 - **Numbers have no sign.** A negative number is written with the unary minus operator.
 - **Proposed: escapes.** `\\`, `\'`, `\"` and `\n` are allowed in characters and strings.
@@ -130,7 +130,7 @@ Expressions appear in three places: attribute values, constraint values, and the
 | size | `1920x1080` | Width and height. |
 | color | `#101418`, `red` | **Proposed:** the CSS color names are accepted as color names. |
 | offset | `(0, 40)` | A displacement. |
-| point | `title.bottom-left` | A position. It has no literal form. |
+| point | `title.bottomLeft` | A position. It has no literal form. |
 
 ### 5.2 Names
 
@@ -283,9 +283,9 @@ A box has a size and a position. Neither is written directly, except for the siz
 A box exposes nine anchors:
 
 ```text
-top-left      top       top-right
-left          center    right
-bottom-left   bottom    bottom-right
+topLeft      top       topRight
+left         center    right
+bottomLeft   bottom    bottomRight
 ```
 
 `top`, `bottom`, `left` and `right` are the midpoints of the edges.
@@ -378,8 +378,8 @@ Stacks its children from top to bottom.
 For `align: left`, the rule written with anchors is:
 
 ```text
-child[0].top-left    at  column.top-left
-child[i+1].top-left  at  child[i].bottom-left + (0, gap)
+child[0].topLeft    at  column.topLeft
+child[i+1].topLeft  at  child[i].bottomLeft + (0, gap)
 ```
 
 ### 9.3 row
@@ -436,7 +436,7 @@ Places its children on anchor points.
 ```text
 stage = free() {
   title = label(text: heading, ...) at (center: stage.center)
-  toc = column(align: left, gap: 10) at (top-left: title.bottom-left + (0, 40)) {
+  toc = column(align: left, gap: 10) at (topLeft: title.bottomLeft + (0, 40)) {
     ...
   }
 }
@@ -630,9 +630,9 @@ Proposed items in this draft that need a decision:
 ## 15. Grammar
 
 ```ebnf
-file        = data-block , node ;
+file        = dataBlock , node ;
 
-data-block  = "data" , "{" , [ binding , { "," , binding } , [ "," ] ] , "}" ;
+dataBlock   = "data" , "{" , [ binding , { "," , binding } , [ "," ] ] , "}" ;
 binding     = identifier , ":" , value ;
 value       = [ "-" ] , number
             | character
