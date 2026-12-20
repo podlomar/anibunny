@@ -18,8 +18,8 @@ npm install
 
 ## Usage
 
-Only the lexer exists so far. `tokens` prints the tokens of a file, one per
-line, after its line and column:
+Only the lexer and the parser exist so far. `tokens` prints the tokens of a
+file, one per line, after its line and column:
 
 ```sh
 npm run -s anibunny -- tokens examples/hello.anb
@@ -35,8 +35,23 @@ npm run -s anibunny -- tokens examples/hello.anb
 3:2 end
 ```
 
-On a malformed file it prints every error with its location and exits with
-code 1.
+`parse` prints the syntax tree as JSON, without source positions:
+
+```sh
+npm run -s anibunny -- parse examples/hello.anb
+```
+
+```text
+{
+  "kind": {
+    "name": "scene"
+  },
+  "attributes": [
+...
+```
+
+On a malformed file both commands print the errors with their locations and
+exit with code 1. `parse` stops at the first syntax error.
 
 ## Development
 
