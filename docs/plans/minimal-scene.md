@@ -84,9 +84,11 @@ Commits:
 
 Done when: `npm run typecheck` and `npm test` pass, `npm run anibunny -- tokens examples/hello.anb` lists the tokens with `720p` as one size token, and an unterminated string reports its line and column.
 
-### [ ] 3. Parser
+### [x] 3. Parser
 
 The CLI turns a file into a syntax tree.
+
+Built differently: `parse` takes source text and returns lexical errors as well as the first syntax error. `NodeAst.children` is `null` without braces and `[]` with empty ones, so PR 4 can report braces on a leaf. The `parse` command leaves spans out of its JSON, and the CLI now picks commands from a table.
 
 Commits:
 
