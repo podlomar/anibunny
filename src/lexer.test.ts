@@ -20,7 +20,7 @@ describe('tokenize', () => {
       { kind: 'punctuation', symbol: '(' },
       { kind: 'identifier', name: 'size' },
       { kind: 'punctuation', symbol: ':' },
-      { kind: 'size', width: 1280, height: 720 },
+      { kind: 'preset', name: '720p' },
       { kind: 'punctuation', symbol: ',' },
       { kind: 'identifier', name: 'background' },
       { kind: 'punctuation', symbol: ':' },
@@ -65,12 +65,13 @@ describe('tokenize', () => {
     ]);
   });
 
-  it('lexes numbers and sizes', () => {
-    assert.deepEqual(lex('10 0.5 1920x1080 2160p'), [
+  it('lexes numbers, sizes and presets', () => {
+    assert.deepEqual(lex('10 0.5 1920x1080 2160p 100p'), [
       { kind: 'number', value: 10 },
       { kind: 'number', value: 0.5 },
       { kind: 'size', width: 1920, height: 1080 },
-      { kind: 'size', width: 3840, height: 2160 },
+      { kind: 'preset', name: '2160p' },
+      { kind: 'preset', name: '100p' },
       { kind: 'end' },
     ]);
   });
@@ -86,12 +87,6 @@ describe('tokenize', () => {
     assert.deepEqual(lex('// a comment\nscene // another'), [
       { kind: 'identifier', name: 'scene' },
       { kind: 'end' },
-    ]);
-  });
-
-  it('reports an unknown preset', () => {
-    assert.deepEqual(errors('100p'), [
-      "0-4 unknown size preset '100p', expected one of 480p, 720p, 1080p, 1440p, 2160p",
     ]);
   });
 

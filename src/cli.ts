@@ -21,6 +21,8 @@ const describeToken = (token: Token): string => {
       return `number ${token.value}`;
     case 'size':
       return `size ${token.width}x${token.height}`;
+    case 'preset':
+      return `preset ${token.name}`;
     case 'string':
       return `string ${JSON.stringify(token.value)}`;
     case 'punctuation':

@@ -7,19 +7,10 @@ export type Token =
   | { readonly kind: 'identifier'; readonly name: string; readonly span: Span }
   | { readonly kind: 'number'; readonly value: number; readonly span: Span }
   | { readonly kind: 'size'; readonly width: number; readonly height: number; readonly span: Span }
+  | { readonly kind: 'preset'; readonly name: string; readonly span: Span }
   | { readonly kind: 'string'; readonly value: string; readonly span: Span }
   | { readonly kind: 'punctuation'; readonly symbol: Punctuation; readonly span: Span }
   | { readonly kind: 'end'; readonly span: Span };
-
-const SIZE_PRESETS: ReadonlyMap<string, { readonly width: number; readonly height: number }> = new Map([
-  ['480', { width: 854, height: 480 }],
-  ['720', { width: 1280, height: 720 }],
-  ['1080', { width: 1920, height: 1080 }],
-  ['1440', { width: 2560, height: 1440 }],
-  ['2160', { width: 3840, height: 2160 }],
-]);
-
-const PRESET_NAMES = Array.from(SIZE_PRESETS.keys(), (key) => `${key}p`).join(', ');
 
 const ESCAPES: ReadonlyMap<string, string> = new Map([
   ['\\', '\\'],
@@ -105,20 +96,11 @@ class Lexer {
       const span = this.spanFrom(start);
       this.tokens.push({ kind: 'size', width: Number(first), height: Number(second), span });
     } else if (preset !== undefined) {
-      this.pushPreset(first, start);
+      this.tokens.push({ kind: 'preset', name: match[0], span: this.spanFrom(start) });
     } else {
       this.tokens.push({ kind: 'number', value: Number(first), span: this.spanFrom(start) });
     }
     return true;
-  }
-
-  private pushPreset(name: string, start: number): void {
-    const size = SIZE_PRESETS.get(name);
-    if (size === undefined) {
-      this.report(`unknown size preset '${name}p', expected one of ${PRESET_NAMES}`, start);
-    } else {
-      this.tokens.push({ kind: 'size', ...size, span: this.spanFrom(start) });
-    }
   }
 
   private scanString(): boolean {
