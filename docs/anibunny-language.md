@@ -26,7 +26,7 @@ Items marked **Proposed** fill gaps that have not been decided yet. Everything e
 
 ## 1. Principles
 
-- **Canonical form only.** There are no default values and no shorthands. Every attribute that a kind declares must be written, and every attribute and constraint is named.
+- **Canonical form only.** There are no shorthands. The only default values are those of `font` and `size` on `glyph` and `label`. Every other attribute that a kind declares must be written, and every attribute and constraint is named.
 - **Whitespace is insignificant.** It only separates tokens.
 - **Data and presentation are separate.** Data says what a value is. The scene graph says how it is shown.
 - **No absolute coordinates.** Positions come from boxes and their anchors. Only lengths and offsets are written as numbers.
@@ -198,7 +198,7 @@ The parentheses after the kind are always written, even when empty: `free()`.
 
 - Attributes are `key: value` pairs separated by commas. A trailing comma is allowed.
 - Every attribute is named. There are no positional attributes.
-- Every attribute that the kind declares must be present. There are no defaults.
+- Every attribute that the kind declares must be present, unless the kind gives it a default.
 - An attribute that the kind does not declare is an error.
 - The data a node shows is an ordinary attribute, as in `label(text: chapters[0], ...)`.
 
@@ -333,7 +333,7 @@ A parent layout decides the box of each child in one of two ways:
 
 A layout is just an element that has children. Every kind, built-in or added later, declares the same things:
 
-1. **Its attributes:** their names and types.
+1. **Its attributes:** their names and types, and the default of any optional one.
 2. **Its children:** whether it takes any, and how many.
 3. **The constraints it accepts on a child:** their names and types, and which are required.
 4. **Its natural size:** computed from its attributes and its children's natural sizes.
@@ -468,6 +468,7 @@ A leaf that draws one character.
 | `size` | number, above zero | The font size in scene units. |
 | `color` | color | The fill. |
 
+- `font` is optional and defaults to `"Inter"`. `size` is optional and defaults to `64`.
 - The attribute names `font`, `size` and `color` are **proposed**.
 - **Proposed natural size:** the width is the character's advance width in that font at that size. The height is the font's line height at that size.
 
@@ -492,6 +493,7 @@ line() {
 }
 ```
 
+- `font` and `size` have the same defaults as in `glyph`.
 - A label takes no children in the source.
 - **Proposed:** the glyph for character `i` of a label named `title` is addressed as `title[i]`.
 - An implementation may draw a label as a single run of text, as long as each glyph keeps its own identity and box.
@@ -539,7 +541,7 @@ All of these are detected before anything is drawn.
 **Nodes**
 
 - The kind is unknown.
-- A declared attribute is missing.
+- A declared attribute without a default is missing.
 - An attribute is not declared by the kind.
 - A value has the wrong type.
 - A leaf has children.
@@ -621,7 +623,7 @@ These parts of the language have been discussed but are outside this draft.
 - **Lenses.** Named ways of seeing one value as another, such as a character as its code or a number as its bits.
 - **Timing.** When a step starts and how long it lasts.
 - **Mutation, item keys and records.** All data is immutable for now.
-- **Helpers and shorthands.** Positional attributes, `at top`, and default values.
+- **Helpers and shorthands.** Positional attributes, `at top`, and default values beyond `font` and `size`.
 - **Derived boxes.** `box(p, q)` builds a box from two corner points. It has no place in the syntax yet.
 - **Grid and space-dividing layouts.** Grids, treemaps and tree layouts.
 
