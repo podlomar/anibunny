@@ -1,0 +1,3 @@
+scene(size: 720p, background: black, inset: 80) {
+  label(text: "anibunny", color: white)
+}
