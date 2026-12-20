@@ -30,7 +30,7 @@ npm run -s anibunny -- tokens examples/hello.anb
 1:6 punctuation (
 1:7 identifier size
 1:11 punctuation :
-1:13 size 1280x720
+1:13 preset 720p
 ...
 3:2 end
 ```

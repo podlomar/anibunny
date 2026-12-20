@@ -523,10 +523,6 @@ Drawing follows the tree, depth first. Later siblings are drawn over earlier one
 
 All of these are detected before anything is drawn.
 
-**Tokens**
-
-- A size preset is not one of those in [5.1](#51-value-types).
-
 **Data**
 
 - A name is bound twice in the data block.
@@ -566,6 +562,7 @@ All of these are detected before anything is drawn.
 **Expressions**
 
 - Operands have types that the operator does not allow, such as `point + point`.
+- A size preset is not one of those in [5.1](#51-value-types).
 
 ## 12. Complete example
 

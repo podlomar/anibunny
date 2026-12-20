@@ -15,7 +15,7 @@ file   = node ;
 node   = identifier , "(" , [ pairs ] , ")" , [ "{" , { node } , "}" ] ;
 pairs  = pair , { "," , pair } , [ "," ] ;
 pair   = identifier , ":" , value ;
-value  = number | string | size | identifier ;
+value  = number | string | size | preset | identifier ;
 ```
 
 | Kind | Attributes | Children |
@@ -71,7 +71,7 @@ Done when: no hyphenated identifier is left in the spec's examples, anchor table
 
 A TypeScript project whose CLI turns a file into tokens, with diagnostics that point at line and column.
 
-Built differently: TypeScript is 7, and imports use `.ts` extensions, rewritten by `rewriteRelativeImportExtensions`. The scaffold has a stub `src/cli.ts` so it typechecks from the first commit. `.gitignore` already came with Setup. Identifiers accept ASCII letters only, where spec §2 says "a letter".
+Built differently: TypeScript is 7, and imports use `.ts` extensions, rewritten by `rewriteRelativeImportExtensions`. The scaffold has a stub `src/cli.ts` so it typechecks from the first commit. `.gitignore` already came with Setup. Identifiers accept ASCII letters only, where spec §2 says "a letter". The lexer leaves presets unresolved: `720p` is a `preset` token holding its name, and the unknown-preset error moved from §11 Tokens to Expressions.
 
 Commits:
 
@@ -90,7 +90,7 @@ The CLI turns a file into a syntax tree.
 
 Commits:
 
-1. `feat: add the syntax tree` - `src/ast.ts`: `NodeAst`, `PairAst`, `ValueAst` (number, string, size, identifier), each with a span
+1. `feat: add the syntax tree` - `src/ast.ts`: `NodeAst`, `PairAst`, `ValueAst` (number, string, size, preset, identifier), each with a span
 2. `feat: add the parser` - `src/parser.ts` and its tests: recursive descent over the grammar above, stopping at the first syntax error
 3. `feat: add the parse command` - `src/cli.ts`: `anibunny parse <file>` prints the tree as JSON
 4. Mark PR 3 done in docs/plans/minimal-scene.md
@@ -104,7 +104,7 @@ The CLI checks a file against the `scene` and `label` kinds and reports every er
 
 Commits:
 
-1. `feat: add attribute types` - `src/attributeTypes.ts` and its tests: number (zero or more), string, size, CSS color name, each turning a `ValueAst` into a typed value or a diagnostic
+1. `feat: add attribute types` - `src/attributeTypes.ts` and its tests: number (zero or more), string, size (`1280x720` or a preset from the table above, reporting an unknown one), CSS color name, each turning a `ValueAst` into a typed value or a diagnostic
 2. `feat: define the scene and label kinds` - `src/kinds.ts`: the attributes and children of each kind
 3. `feat: check the tree against its kinds` - `src/check.ts` and its tests: unknown kind, missing or undeclared attribute, wrong type, a leaf with children, the root not a `scene` or a `scene` below the root, a `scene` without exactly one child
 4. `feat: add the check command` - `src/cli.ts`: `anibunny check <file>` prints nothing and exits 0, or prints every diagnostic and exits 1
