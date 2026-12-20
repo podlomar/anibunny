@@ -36,6 +36,5 @@ export const renderSvg = (scene: ResolvedScene, font: EmbeddedFont): string => {
     `  ${renderFontFace(font)}`,
     ...renderNode(scene, font.family).map((line) => `  ${line}`),
     '</svg>',
-    '',
   ].join('\n');
 };

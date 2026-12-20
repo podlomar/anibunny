@@ -21,7 +21,6 @@ describe('renderSvg', () => {
         '  <text x="80" y="80" font-family="Inter" font-size="64" fill="white" ' +
           'dominant-baseline="text-before-edge" xml:space="preserve">anibunny</text>',
         '</svg>',
-        '',
       ].join('\n'),
     );
   });

@@ -1,20 +1,47 @@
-import { readFile } from 'node:fs/promises';
-import { ResultAsync, type Result } from 'neverthrow';
+import { readFile, writeFile } from 'node:fs/promises';
+import { parseArgs } from 'node:util';
+import { err, fromThrowable, ok, okAsync, ResultAsync, type Result } from 'neverthrow';
 import type { NodeAst } from './ast.ts';
 import { check } from './check.ts';
 import { formatDiagnostic, locate, type Diagnostic } from './diagnostic.ts';
+import { loadDefaultFont } from './font.ts';
+import type { SceneNode } from './kinds.ts';
+import { layOut } from './layout.ts';
 import { tokenize, type Token } from './lexer.ts';
 import { parse } from './parser.ts';
+import { renderSvg } from './svg.ts';
 
-type Command = (text: string) => Result<string, readonly Diagnostic[]>;
+interface Source {
+  readonly path: string;
+  readonly text: string;
+}
+
+type Command = (source: Source) => Result<string, string> | ResultAsync<string, string>;
+
+interface Invocation {
+  readonly command: Command;
+  readonly path: string;
+  readonly output: string | undefined;
+}
+
+const describeError = (error: unknown): string => (error instanceof Error ? error.message : String(error));
 
 const readSource = (path: string): ResultAsync<string, string> =>
-  ResultAsync.fromPromise(readFile(path, 'utf8'), (error) =>
-    error instanceof Error ? error.message : `cannot read ${path}`,
-  );
+  ResultAsync.fromPromise(readFile(path, 'utf8'), describeError);
 
-const formatDiagnostics = (path: string, text: string, diagnostics: readonly Diagnostic[]): string =>
-  diagnostics.map((diagnostic) => formatDiagnostic(path, text, diagnostic)).join('\n\n');
+const writeOutput = (output: string, path: string | undefined): ResultAsync<void, string> => {
+  const content = output === '' ? '' : `${output}\n`;
+  if (path === undefined) {
+    process.stdout.write(content);
+    return okAsync(undefined);
+  }
+  return ResultAsync.fromPromise(writeFile(path, content), describeError);
+};
+
+const reportErrors = <T>(source: Source, result: Result<T, readonly Diagnostic[]>): Result<T, string> =>
+  result.mapErr((diagnostics) =>
+    diagnostics.map((diagnostic) => formatDiagnostic(source.path, source.text, diagnostic)).join('\n\n'),
+  );
 
 const describeToken = (token: Token): string => {
   switch (token.kind) {
@@ -46,38 +73,52 @@ const formatTokens = (text: string, tokens: readonly Token[]): string =>
 const formatTree = (root: NodeAst): string =>
   JSON.stringify(root, (key: string, value: unknown) => (key === 'span' ? undefined : value), 2);
 
+const checkSource = (source: Source): Result<SceneNode, string> =>
+  reportErrors(source, parse(source.text).andThen(check));
+
 const COMMANDS: ReadonlyMap<string, Command> = new Map<string, Command>([
-  ['tokens', (text) => tokenize(text).map((tokens) => formatTokens(text, tokens))],
-  ['parse', (text) => parse(text).map(formatTree)],
-  ['check', (text) => parse(text).andThen(check).map(() => '')],
+  ['tokens', (source) => reportErrors(source, tokenize(source.text)).map((tokens) => formatTokens(source.text, tokens))],
+  ['parse', (source) => reportErrors(source, parse(source.text)).map(formatTree)],
+  ['check', (source) => checkSource(source).map(() => '')],
+  [
+    'render',
+    (source) =>
+      checkSource(source).asyncAndThen((scene) => loadDefaultFont().map((font) => renderSvg(layOut(scene), font))),
+  ],
 ]);
 
-const USAGE = `usage: anibunny <${Array.from(COMMANDS.keys()).join('|')}> <file>`;
+const USAGE = `usage: anibunny <${Array.from(COMMANDS.keys()).join('|')}> <file> [-o <output>]`;
 
-const runCommand = (command: Command, path: string): ResultAsync<string, string> =>
-  readSource(path).andThen((text) =>
-    command(text).mapErr((diagnostics) => formatDiagnostics(path, text, diagnostics)),
-  );
+const parseCommandLine = (args: readonly string[]): Result<Invocation, string> =>
+  fromThrowable(
+    () => parseArgs({ args: [...args], allowPositionals: true, options: { output: { type: 'string', short: 'o' } } }),
+    (error) => `${describeError(error)}\n${USAGE}`,
+  )().andThen(({ positionals, values }) => {
+    const [name = '', path, ...rest] = positionals;
+    const command = COMMANDS.get(name);
+    if (command === undefined || path === undefined || rest.length > 0) {
+      return err(USAGE);
+    }
+    return ok({ command, path, output: values.output });
+  });
 
 const main = async (args: readonly string[]): Promise<number> => {
-  const [name = '', path, ...rest] = args;
-  const command = COMMANDS.get(name);
-  if (command === undefined || path === undefined || rest.length > 0) {
-    console.error(USAGE);
+  const invocation = parseCommandLine(args);
+  if (invocation.isErr()) {
+    console.error(invocation.error);
     return 2;
   }
-  return runCommand(command, path).match(
-    (output) => {
-      if (output !== '') {
-        console.log(output);
-      }
-      return 0;
-    },
-    (message) => {
-      console.error(message);
-      return 1;
-    },
-  );
+  const { command, path, output } = invocation.value;
+  return readSource(path)
+    .andThen((text) => command({ path, text }))
+    .andThen((result) => writeOutput(result, output))
+    .match(
+      () => 0,
+      (message) => {
+        console.error(message);
+        return 1;
+      },
+    );
 };
 
 process.exitCode = await main(process.argv.slice(2));
