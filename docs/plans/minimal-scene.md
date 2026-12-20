@@ -50,9 +50,11 @@ Directly on `main`, before PR 1:
 
 Each PR is built on its own branch off `main`, named `minimal-scene-<topic>`. Once its last commit is in and its Done when checks pass, push the branch and open the PR on GitHub with `gh pr create --base main`, without waiting to be asked. The PR's title is its heading here, and its description says what it adds, anything built differently from this plan, and how the Done when checks were run.
 
-### [ ] 1. Update the language spec for the minimal scene
+### [x] 1. Update the language spec for the minimal scene
 
 The spec records the four decisions the minimal scene depends on. Docs only.
+
+Built differently: the grammar needed no change for presets, since a size is a single token. §11 gained a Tokens group for an unknown preset, §2 a rule that built-in names are camelCase, and the grammar rule `data-block` became `dataBlock`.
 
 Commits:
 
