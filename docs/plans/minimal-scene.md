@@ -67,9 +67,11 @@ Commits:
 
 Done when: no hyphenated identifier is left in the spec's examples, anchor tables or grammar, §2's hyphen rules are gone, and the grammar and §14 open questions match the four changes.
 
-### [ ] 2. Project scaffold and lexer
+### [x] 2. Project scaffold and lexer
 
 A TypeScript project whose CLI turns a file into tokens, with diagnostics that point at line and column.
+
+Built differently: TypeScript is 7, and imports use `.ts` extensions, rewritten by `rewriteRelativeImportExtensions`. The scaffold has a stub `src/cli.ts` so it typechecks from the first commit. `.gitignore` already came with Setup. Identifiers accept ASCII letters only, where spec §2 says "a letter".
 
 Commits:
 
